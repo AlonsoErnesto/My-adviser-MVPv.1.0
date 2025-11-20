@@ -1,0 +1,12 @@
+node_modules
+.next
+dist
+build
+public
+coverage
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.vercel
+.turbo

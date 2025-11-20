@@ -1,0 +1,120 @@
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../src/generated/prisma"
+  binaryTargets = ["native", "windows", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider     = "postgresql"
+  url          = env("DATABASE_URL")
+  relationMode = "prisma"
+}
+
+model Persona {
+  id                 String   @id @default(uuid())
+  clerk_id           String   @unique
+  name               String
+  email              String   @unique
+  TypeUser           Role
+  description        String
+  three_sentences    String[]
+  list_likes         String[]
+  photos             String[]
+  department         String
+  onboardingComplete Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  studentProfile Student?
+  asesorProfile  Asesor?
+  posts          Post[]
+}
+
+enum Role {
+  STUDENT
+  ASESOR
+}
+
+model Student {
+  id           String        @id @default(uuid())
+  personaId    String        @unique
+  persona      Persona       @relation(fields: [personaId], references: [id])
+  motivation   String
+  name_uni     String?
+  type_student Typestudent
+  ciclo        Int?
+  career       String?
+  student_of   String[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  workCenters  Work_Center[]
+}
+
+enum Typestudent {
+  HIGH_SCHOOL
+  UNIVERSITY
+}
+
+model Asesor {
+  id           String        @id @default(uuid())
+  personaId    String        @unique
+  persona      Persona       @relation(fields: [personaId], references: [id])
+  motivation   String
+  especialidad String?
+  experiencia  Int?
+  ciclo        Int?
+  career       String?
+  degree       String?
+  stars        Int?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  workCenters  Work_Center[]
+}
+
+model Post {
+  id          String   @id @default(uuid())
+  postId      String   @unique @db.Text
+  title       String
+  description String
+  website     String
+  logo        String
+  tags        String[]
+  likes       String[]
+  clerk_id    String
+  author      Persona  @relation(fields: [clerk_id], references: [clerk_id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([clerk_id])
+  @@index([postId])
+}
+
+model Work_Center {
+  id          String     @id @default(uuid())
+  studentId   String
+  asesorId    String
+  student     Student    @relation(fields: [studentId], references: [id])
+  asesor      Asesor     @relation(fields: [asesorId], references: [id])
+  lists_files ListFile[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, asesorId])
+  @@index([asesorId])
+}
+
+model ListFile {
+  id           String       @id @default(uuid())
+  title        String
+  description  String
+  href         String?
+  coments      String[]
+  workCenter   Work_Center? @relation(fields: [workCenterId], references: [id])
+  workCenterId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workCenterId])
+}
