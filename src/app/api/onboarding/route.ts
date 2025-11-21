@@ -11,7 +11,7 @@ export async function POST(req: Request) {
 
   const body = await req.json();
   const {
-    photos,
+    // photos,
     three_sentences,
     description,
     list_likes,
@@ -22,10 +22,14 @@ export async function POST(req: Request) {
     TypeUser,
     year_old,
   } = body;
+  const year_olNumber = Number(year_old)
+  if (Number.isNaN(year_olNumber) || year_olNumber < 14 || year_olNumber > 50) {
+    throw new Error("Invalid age")
+  }
 
   // Validación básica
   if (
-    !Array.isArray(photos) ||
+    // !Array.isArray(photos) ||
     !Array.isArray(three_sentences) ||
     !Array.isArray(list_likes) ||
     !description
@@ -38,12 +42,12 @@ export async function POST(req: Request) {
     where: { clerk_id: userId },
   });
 
-  const safePhotos = photos.map((p: string) => p); // ya es string[], no p.url
+  // const safePhotos = photos.map((p: string) => p); // ya es string[], no p.url
 
   const userEmail = user.emailAddresses[0].emailAddress;
 
   const dataPersona = {
-    photos: safePhotos,
+    // photos: safePhotos,
     three_sentences,
     description,
     list_likes,

@@ -3,9 +3,9 @@
 import { createContext, useContext } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { useQuery } from '@tanstack/react-query';
-import { Prisma } from '@prisma/client'
+import { Prisma } from '@/generated/prisma';
 
-type User = Prisma.UserGetPayload<{}>;
+type User = Prisma.PersonaGetPayload<{}>;
 type UserContextType = {
   user: User | null;
   isLoading: boolean;
