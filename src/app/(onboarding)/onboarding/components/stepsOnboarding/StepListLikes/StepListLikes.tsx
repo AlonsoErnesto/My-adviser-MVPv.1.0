@@ -1,4 +1,5 @@
 'use client';
+
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -73,115 +74,136 @@ export function StepListLikes({ data, setForm, onFinish, onBack }: any) {
   const selectedLikes = ALL_LIKES.filter((l) => selected.includes(l.label));
   const unselectedLikes = ALL_LIKES.filter((l) => !selected.includes(l.label));
 
-  const fadeVariants = {
-    initial: { opacity: 0, filter: 'blur(6px)', y: 8 },
-    animate: { opacity: 1, filter: 'blur(0px)', y: 0 },
-    exit: { opacity: 0, filter: 'blur(6px)', y: -8 },
+  const fade = {
+    initial: { opacity: 0, y: 6, filter: 'blur(6px)' },
+    animate: {
+      opacity: 1,
+      y: 0,
+      filter: 'blur(0px)',
+      transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] as const },
+    },
+    exit: {
+      opacity: 0,
+      y: -6,
+      filter: 'blur(6px)',
+      transition: { duration: 0.2 },
+    },
   };
 
   return (
-    <div className="flex w-10/12 flex-col space-y-6">
+    <div className="flex w-full lg:w-9/12 flex-col space-y-6">
+
+      {/* Header */}
       <div>
-        <h2 className="text-4xl font-semibold">4. Selecciona tus intereses</h2>
-        <p className="text-md mt-1 text-gray-600">
-          Puedes elegir hasta {MAX_SELECTED} intereses. Los seleccionados se
-          mostrarán arriba.
+        <h2 className="text-3xl lg:text-4xl font-semibold dark:text-white">
+          4. Selecciona tus intereses
+        </h2>
+        <p className="text-sm mt-1 text-gray-600 dark:text-gray-300">
+          Puedes elegir hasta {MAX_SELECTED} intereses. Los seleccionados se mostrarán arriba.
         </p>
       </div>
 
-      {/* --- SECCIÓN DE SELECCIONADOS --- */}
+      {/* Seleccionados */}
       <div>
-        <h3 className="mb-2 text-lg font-medium text-green-700">
+        <h3 className="mb-2 text-base font-medium text-emerald-700 dark:text-emerald-400">
           Seleccionados ({selected.length}/{MAX_SELECTED})
         </h3>
+
         <AnimatePresence mode="popLayout">
           <motion.div
             layout
-            className="flex min-h-[60px] flex-wrap gap-3 rounded-lg border border-green-200 bg-green-50 p-3"
+            className="flex min-h-[70px] flex-wrap gap-3 rounded-xl border border-emerald-200 dark:border-neutral-700 bg-emerald-50 dark:bg-neutral-900 px-4 py-3 shadow-sm"
           >
             {selectedLikes.length === 0 ? (
               <motion.p
-                variants={fadeVariants}
+                variants={fade}
                 initial="initial"
                 animate="animate"
-                exit="exit"
-                className="text-sm text-gray-400"
+                className="text-sm text-gray-400 dark:text-gray-500"
               >
                 Aún no has seleccionado ninguno.
               </motion.p>
             ) : (
               selectedLikes.map(({ label, icon: Icon }) => (
-                <motion.span
+                <motion.button
                   key={label}
                   layout
-                  variants={fadeVariants}
+                  variants={fade}
                   initial="initial"
                   animate="animate"
                   exit="exit"
-                  transition={{ duration: 0.25 }}
                   onClick={() => toggleLike(label)}
-                  className="flex cursor-pointer items-center gap-2 rounded-full border border-green-600 bg-green-200 px-4 py-2 text-sm font-medium text-green-900 transition select-none"
+                  className="flex items-center gap-2 rounded-full border border-emerald-600 dark:border-emerald-500
+                             bg-emerald-200 dark:bg-emerald-800/50 px-4 py-2 text-sm font-medium text-emerald-900
+                             dark:text-emerald-200 shadow-sm hover:bg-emerald-300 dark:hover:bg-emerald-700
+                             transition select-none focus:outline-none focus:ring-2 focus:ring-emerald-400"
                 >
                   <Icon size={16} />
                   {label}
-                </motion.span>
+                </motion.button>
               ))
             )}
           </motion.div>
         </AnimatePresence>
       </div>
 
-      <hr className="my-4 border-t border-gray-300" />
+      <hr className="border-gray-200 dark:border-neutral-800" />
 
-      {/* --- SECCIÓN DE NO SELECCIONADOS --- */}
+      {/* Disponibles */}
       <div>
-        <h3 className="mb-2 text-lg font-medium text-gray-700">Disponibles</h3>
+        <h3 className="mb-2 text-base font-medium text-gray-700 dark:text-gray-300">
+          Disponibles
+        </h3>
+
         <AnimatePresence mode="popLayout">
           <motion.div layout className="flex min-h-[100px] flex-wrap gap-3">
             {unselectedLikes.map(({ label, icon: Icon }) => {
               const isMaxed = selected.length >= MAX_SELECTED;
               return (
-                <motion.span
+                <motion.button
                   key={label}
                   layout
-                  variants={fadeVariants}
+                  variants={fade}
                   initial="initial"
                   animate="animate"
                   exit="exit"
-                  transition={{ duration: 0.25 }}
                   onClick={() => toggleLike(label)}
-                  className={`flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition select-none ${isMaxed
-                      ? 'cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400'
-                      : 'border-gray-300 bg-gray-100 text-gray-800 hover:bg-gray-200'
+                  disabled={isMaxed}
+                  className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm
+                              transition select-none shadow-sm
+                    ${isMaxed
+                      ? 'cursor-not-allowed border-gray-200 dark:border-neutral-700 bg-gray-100 dark:bg-neutral-800 text-gray-400 dark:text-gray-600'
+                      : 'border-gray-300 dark:border-neutral-700 bg-gray-100 dark:bg-neutral-800 hover:bg-gray-200 dark:hover:bg-neutral-700 text-gray-800 dark:text-gray-200'
                     }`}
                 >
                   <Icon size={16} />
                   {label}
-                </motion.span>
+                </motion.button>
               );
             })}
           </motion.div>
         </AnimatePresence>
       </div>
 
+      {/* Navegación */}
       <div className="mt-8 flex w-full items-center justify-between">
-        <ButtonStep onBack={onBack} icon={ArrowLeftIcon} />
+        <ButtonStep onNext={onBack} icon={ArrowLeftIcon} />
 
         <ButtonStep
           onNext={async () => {
             setIsSubmitting(true);
-            await onFinish(); // si onFinish es sync, igual funciona
-            // No lo vuelvas a poner en false; después de este paso ya no regresamos aquí
+            await onFinish();
           }}
           icon={isSubmitting ? 'loading' : ArrowRightIcon}
           disabled={selected.length < MAX_SELECTED || isSubmitting}
         />
       </div>
 
+      {/* Indicador */}
       <p
         className={`text-center text-sm ${selected.length < MAX_SELECTED
-            ? 'text-gray-500'
-            : 'font-medium text-green-700'
+          ? 'text-gray-500 dark:text-gray-400'
+          : 'font-medium text-emerald-700 dark:text-emerald-400'
           }`}
       >
         {selected.length < MAX_SELECTED

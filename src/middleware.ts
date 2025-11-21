@@ -22,5 +22,9 @@ export default clerkMiddleware(async (auth, req) => {
 });
 
 export const config = {
-  matcher: ['/((?!_next|static|favicon.ico|api/webhook/clerk).*)'],
+  matcher: [
+    // '/((?!_next|static|favicon.ico|api/webhook|api/onboarding).*)',
+    '/((?!.+\\.[\\w]+$|_next).*)', // protege rutas de aplicación
+    '/api/(.*)',                   // protege TODAS las rutas API
+  ],
 };

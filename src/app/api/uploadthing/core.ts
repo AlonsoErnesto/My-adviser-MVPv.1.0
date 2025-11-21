@@ -17,7 +17,7 @@ export const ourFileRouter = {
       const { userId } = await auth();
       if (!userId) throw new UploadThingError("Unauthorized");
 
-      const user = await db.user.findUnique({
+      const user = await db.persona.findUnique({
         where: { clerk_id: userId },
       });
 
@@ -27,7 +27,7 @@ export const ourFileRouter = {
     })
 
     .onUploadComplete(async ({ metadata, file }) => {
-      await db.user.update({
+      await db.persona.update({
         where: { id: metadata.userId },
         data: {
           photos: {

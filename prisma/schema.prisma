@@ -14,6 +14,9 @@ model Persona {
   id                 String   @id @default(uuid())
   clerk_id           String   @unique
   name               String
+  lastName           String
+  gender             String
+  year_old           Int
   email              String   @unique
   TypeUser           Role
   description        String
@@ -24,21 +27,14 @@ model Persona {
   onboardingComplete Boolean  @default(false)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
-
-  studentProfile Student?
-  asesorProfile  Asesor?
-  posts          Post[]
-}
-
-enum Role {
-  STUDENT
-  ASESOR
+  studentProfile     Student?
+  asesorProfile      Asesor?
+  posts              Post[]
 }
 
 model Student {
   id           String        @id @default(uuid())
   personaId    String        @unique
-  persona      Persona       @relation(fields: [personaId], references: [id])
   motivation   String
   name_uni     String?
   type_student Typestudent
@@ -47,18 +43,13 @@ model Student {
   student_of   String[]
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+  persona      Persona       @relation(fields: [personaId], references: [id])
   workCenters  Work_Center[]
-}
-
-enum Typestudent {
-  HIGH_SCHOOL
-  UNIVERSITY
 }
 
 model Asesor {
   id           String        @id @default(uuid())
   personaId    String        @unique
-  persona      Persona       @relation(fields: [personaId], references: [id])
   motivation   String
   especialidad String?
   experiencia  Int?
@@ -68,12 +59,13 @@ model Asesor {
   stars        Int?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+  persona      Persona       @relation(fields: [personaId], references: [id])
   workCenters  Work_Center[]
 }
 
 model Post {
   id          String   @id @default(uuid())
-  postId      String   @unique @db.Text
+  postId      String   @unique
   title       String
   description String
   website     String
@@ -81,9 +73,9 @@ model Post {
   tags        String[]
   likes       String[]
   clerk_id    String
-  author      Persona  @relation(fields: [clerk_id], references: [clerk_id], onDelete: Cascade)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  author      Persona  @relation(fields: [clerk_id], references: [clerk_id], onDelete: Cascade)
 
   @@index([clerk_id])
   @@index([postId])
@@ -93,12 +85,11 @@ model Work_Center {
   id          String     @id @default(uuid())
   studentId   String
   asesorId    String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
   student     Student    @relation(fields: [studentId], references: [id])
   asesor      Asesor     @relation(fields: [asesorId], references: [id])
   lists_files ListFile[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 
   @@unique([studentId, asesorId])
   @@index([asesorId])
@@ -110,11 +101,20 @@ model ListFile {
   description  String
   href         String?
   coments      String[]
-  workCenter   Work_Center? @relation(fields: [workCenterId], references: [id])
   workCenterId String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  workCenter   Work_Center? @relation(fields: [workCenterId], references: [id])
 
   @@index([workCenterId])
+}
+
+enum Role {
+  STUDENT
+  ASESOR
+}
+
+enum Typestudent {
+  HIGH_SCHOOL
+  UNIVERSITY
 }
