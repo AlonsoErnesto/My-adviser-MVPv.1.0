@@ -9,7 +9,6 @@ export default async function DashboardPage() {
   const user = await db.persona.findUnique({
     where: { clerk_id: userId! },
   });
-  console.log('userxxxx', user?.onboardingComplete)
   // Si no existe en DB o falta completar perfil → onboarding
   if (!user || user.onboardingComplete === false) {
     redirect("/onboarding");

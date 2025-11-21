@@ -15,10 +15,10 @@ export const ButtonStep = ({
   disabled,
 }: ButtonStepProps) => {
   const handleClick = onBack ?? onNext;
-  if (!handleClick) {
-    throw new Error('ButtonStep necesita una función onBack o onNext');
-  }
 
+  if (!disabled && !handleClick) {
+    throw new Error("ButtonStep necesita una función onBack o onNext");
+  }
   const Icon = icon === "loading" ? LoaderCircleIcon : icon;
 
   return (

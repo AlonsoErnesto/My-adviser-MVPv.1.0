@@ -7,9 +7,10 @@ import {
   StepListLikes,
   StepPhotos,
   StepSelectTypeUser,
-  StepThreeSentences,
+  StepStudentOrAsesorDetails
 } from '../stepsOnboarding';
 import { Persona, Role } from '@/generated/prisma';
+import { useUser } from '@clerk/nextjs';
 
 type PersonaForm = Omit<
   Persona,
@@ -18,6 +19,8 @@ type PersonaForm = Omit<
 
 const initValueUser: PersonaForm = {
   name: '',
+  lastName: '',
+  gender: '',
   TypeUser: Role.STUDENT,
   three_sentences: ['', '', ''],
   description: '',
@@ -25,18 +28,22 @@ const initValueUser: PersonaForm = {
   photos: [],
   department: '',
   email: '',
+  year_old: 0,
 };
 
 export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [form, setForm] = useState(initValueUser);
-
+  const { user } = useUser();
   const mutation = useMutation({
     mutationFn: async () => {
       const res = await fetch('/api/onboarding', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          userId: user?.id,   // <-- lo envías explícito
+          ...form,
+        }),
       });
       if (!res.ok) throw new Error('Errocr al guardar datos');
       return res.json();
@@ -47,15 +54,21 @@ export default function Onboarding() {
   });
 
   const steps = [
-    <StepSelectTypeUser key="typeuser" data={form} setForm={setForm} onNext={() => setStep(1)} />,
+    <StepSelectTypeUser
+      key="typeuser"
+      data={form}
+      setForm={setForm}
+      onNext={() => setStep(1)}
+    />,
     <StepDescription
       key="desc"
       data={form}
       setForm={setForm}
       onNext={() => setStep(2)}
+      onBack={() => setStep((prev) => prev - 1)}
     />,
 
-    <StepThreeSentences
+    <StepStudentOrAsesorDetails
       key="three"
       data={form}
       setForm={setForm}

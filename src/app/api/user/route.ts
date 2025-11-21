@@ -14,10 +14,8 @@ export async function GET() {
     const user = await db.persona.findUnique({
       where: { clerk_id: userId },
     });
-
     return Response.json(user);
   } catch (err: any) {
-    console.error("API /user ERROR:", err);
     return new Response("Internal Server Error: " + err.message, { status: 500 });
   }
 }

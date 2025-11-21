@@ -22,5 +22,10 @@ export default clerkMiddleware(async (auth, req) => {
 });
 
 export const config = {
-  matcher: ['/((?!_next|static|favicon.ico|api/webhook/clerk).*)'],
+  matcher: [
+    // Rutas de la app que sí deben estar protegidas por Clerk
+    '/((?!.+\\.[\\w]+$|_next|api/webhook).*)',
+    // Rutas API que sí quieres proteger
+    '/api/(.*)',
+  ],
 };

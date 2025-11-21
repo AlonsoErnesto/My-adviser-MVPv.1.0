@@ -3,7 +3,6 @@ import { useUserData } from "@/hooks/context/userContext"
 
 export const DescriptionProfile = () => {
   const { user } = useUserData();
-  console.log('user', user)
   if (!user) return 'loading';
   return (
     <div>
